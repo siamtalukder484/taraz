@@ -12,6 +12,9 @@ app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
 app.use(env.baseUrl, routes);
+app.get('/', (req, res)=>{
+    res.json({ success: true, message: "App root route" });
+})
 
 // Keep these last: unknown routes first, then the error handler.
 app.use(notFound);
