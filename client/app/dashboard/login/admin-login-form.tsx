@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { useForm } from "@/lib/use-form";
 import { ApiError } from "@/lib/api";
+import { isStaff } from "@/lib/roles";
 import { Alert, AuthCard, Button, Field, TextLink } from "@/components/ui";
 
 export default function AdminLoginForm() {
@@ -14,19 +15,19 @@ export default function AdminLoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  // An admin who is already logged in goes straight to the dashboard.
+  // Staff who are already logged in go straight to the dashboard.
   useEffect(() => {
-    if (!loading && user?.role === "admin") router.replace("/dashboard");
+    if (!loading && isStaff(user)) router.replace("/dashboard");
   }, [user, loading, router]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     run(async () => {
       const loggedIn = await login(email, password);
-      if (loggedIn.role !== "admin") {
+      if (!isStaff(loggedIn)) {
         // Don't leave a customer logged in through the admin page.
         await logout();
-        throw new ApiError(403, "This account does not have admin access.");
+        throw new ApiError(403, "This account does not have dashboard access.");
       }
       router.replace("/dashboard");
     });
@@ -34,17 +35,17 @@ export default function AdminLoginForm() {
 
   return (
     <AuthCard
-      title="Admin login"
-      subtitle="Sign in with an admin account to open the dashboard."
+      title="Dashboard login"
+      subtitle="For admin and moderator accounts."
       footer={
         <>
-          Not an admin? <TextLink href="/login">Go to the store login</TextLink>
+          Shopping instead? <TextLink href="/login">Go to the store login</TextLink>
         </>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        {user && user.role !== "admin" && !error && (
-          <Alert kind="error">You are logged in as {user.email}, which is not an admin account.</Alert>
+        {user && !isStaff(user) && !error && (
+          <Alert kind="error">You are logged in as {user.email}, which is not an admin or moderator account.</Alert>
         )}
         <Alert kind="error">{error}</Alert>
         <Field

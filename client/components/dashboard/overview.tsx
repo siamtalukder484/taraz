@@ -1,42 +1,58 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import { isAdmin } from "@/lib/roles";
+import { useApiQuery } from "@/lib/use-api";
+import type { Pagination } from "@/lib/types";
 
 type Counts = { total: number; customer: number; moderator: number; admin: number };
+type Total = { pagination: Pagination };
 
-const CARDS: { key: keyof Counts; label: string; href: string }[] = [
-  { key: "total", label: "All users", href: "/dashboard/users" },
-  { key: "customer", label: "Customers", href: "/dashboard/users" },
-  { key: "moderator", label: "Moderators", href: "/dashboard/staff" },
-  { key: "admin", label: "Admins", href: "/dashboard/staff" },
-];
+function Card({ label, value, href }: { label: string; value: number | undefined; href: string }) {
+  return (
+    <Link href={href} className="rounded-lg border border-line bg-surface p-5 transition hover:border-brand/40">
+      <p className="text-sm text-muted">{label}</p>
+      <p className="mt-2 text-3xl font-semibold tabular-nums">{value ?? "–"}</p>
+    </Link>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-8">
+      <h2 className="text-sm font-medium uppercase tracking-wide text-muted">{title}</h2>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{children}</div>
+    </section>
+  );
+}
 
 export default function Overview() {
-  const [counts, setCounts] = useState<Counts | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    api<{ counts: Counts }>("/users/stats")
-      .then(({ data }) => setCounts(data.counts))
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load counts"));
-  }, []);
-
-  if (error) return <p className="mt-6 text-sm text-danger">{error}</p>;
+  const { user } = useAuth();
+  // limit=1: only the totals in `pagination` are needed.
+  const products = useApiQuery<Total>("/products?status=all&limit=1");
+  const active = useApiQuery<Total>("/products?status=active&limit=1");
+  const categories = useApiQuery<Total>("/categories?level=top&status=all&limit=1");
+  const subs = useApiQuery<Total>("/categories?level=sub&status=all&limit=1");
+  const users = useApiQuery<{ counts: Counts }>(isAdmin(user) ? "/users/stats" : null);
+  const counts = users.data?.counts;
 
   return (
-    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {CARDS.map(({ key, label, href }) => (
-        <Link
-          key={key}
-          href={href}
-          className="rounded-lg border border-line bg-surface p-5 transition hover:border-brand/40"
-        >
-          <p className="text-sm text-muted">{label}</p>
-          <p className="mt-2 text-3xl font-semibold tabular-nums">{counts ? counts[key] : "–"}</p>
-        </Link>
-      ))}
-    </div>
+    <>
+      <Section title="Catalog">
+        <Card label="Products" value={products.data?.pagination.total} href="/dashboard/products" />
+        <Card label="Active products" value={active.data?.pagination.total} href="/dashboard/products" />
+        <Card label="Categories" value={categories.data?.pagination.total} href="/dashboard/categories" />
+        <Card label="Sub-categories" value={subs.data?.pagination.total} href="/dashboard/subcategories" />
+      </Section>
+      {isAdmin(user) && (
+        <Section title="People">
+          <Card label="All users" value={counts?.total} href="/dashboard/users" />
+          <Card label="Customers" value={counts?.customer} href="/dashboard/users" />
+          <Card label="Moderators" value={counts?.moderator} href="/dashboard/staff" />
+          <Card label="Admins" value={counts?.admin} href="/dashboard/staff" />
+        </Section>
+      )}
+    </>
   );
 }

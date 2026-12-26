@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { isStaff } from "@/lib/roles";
 
 export default function Header() {
   const { user, loading, logout } = useAuth();
@@ -23,7 +24,7 @@ export default function Header() {
         <nav className="flex items-center gap-4 text-sm">
           {loading ? null : user ? (
             <>
-              {user.role === "admin" && (
+              {isStaff(user) && (
                 <Link href="/dashboard" className="hover:text-brand">
                   Dashboard
                 </Link>

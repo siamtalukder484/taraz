@@ -16,6 +16,12 @@ const env = {
   accessTokenSecret: required("ACCESS_TOKEN_SECRET"),
   refreshTokenSecret: required("REFRESH_TOKEN_SECRET"),
 
+  cloudinary: {
+    cloudName: required("CLOUDINARY_NAME"),
+    apiKey: required("CLOUDINARY_KEY"),
+    apiSecret: required("CLOUDINARY_SECRET"),
+  },
+
   // Optional in development: without them, emails are printed in the terminal.
   gmailUser: process.env.GMAIL_USER,
   // Google shows app passwords with spaces, but they are not part of the password.

@@ -1,7 +1,14 @@
+const multer = require("multer");
 const ApiError = require("../utils/ApiError");
 
 const notFound = (req, res, next) => {
   next(new ApiError(404, `Route not found: ${req.method} ${req.path}`));
+};
+
+const MULTER_MESSAGES = {
+  LIMIT_FILE_SIZE: "Each image must be 5 MB or smaller",
+  LIMIT_FILE_COUNT: "Too many images",
+  LIMIT_UNEXPECTED_FILE: "Too many images, or an image sent in the wrong field",
 };
 
 // Express 5 sends errors from async controllers here automatically, so
@@ -15,6 +22,13 @@ const errorHandler = (err, req, res, next) => {
 
   if (err instanceof ApiError) {
     ({ statusCode, message, errors } = err);
+  } else if (err instanceof multer.MulterError) {
+    statusCode = 400;
+    message = MULTER_MESSAGES[err.code] || err.message;
+  } else if (err.name === "CastError") {
+    // e.g. GET /products/not-an-id
+    statusCode = 400;
+    message = `Invalid ${err.path}`;
   } else if (err.code === 11000) {
     statusCode = 409;
     message = `${Object.keys(err.keyPattern || {}).join(", ") || "Value"} already exists`;
