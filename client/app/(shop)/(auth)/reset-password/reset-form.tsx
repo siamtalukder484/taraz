@@ -26,7 +26,7 @@ export default function ResetForm() {
       await api("/auth/reset-password", { method: "POST", json: { email, code, password } });
       // The server ends every session after a reset, so clear this one too.
       if (user) await logout().catch(() => setAccessToken(null));
-      router.push(`/login?notice=reset&email=${encodeURIComponent(email)}`);
+      router.push("/login?notice=reset");
     });
   };
 

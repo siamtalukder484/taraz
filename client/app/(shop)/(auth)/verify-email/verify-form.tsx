@@ -21,7 +21,7 @@ export default function VerifyForm() {
     e.preventDefault();
     run(async () => {
       await api("/auth/verify-email", { method: "POST", json: { email, code } });
-      router.push(`/login?notice=verified&email=${encodeURIComponent(email)}`);
+      router.push("/login?notice=verified");
     });
   };
 

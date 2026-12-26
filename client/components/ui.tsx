@@ -1,3 +1,4 @@
+import { Children } from "react";
 import Link from "next/link";
 
 export function AuthCard({
@@ -62,7 +63,9 @@ export function Button({
 }
 
 export function Alert({ kind, children }: { kind: "error" | "success"; children: React.ReactNode }) {
-  if (!children) return null;
+  // Hide when there is nothing to show. Checking `!children` is not enough: with several
+  // children, e.g. {error}{extra && ...}, children is an array like ["", false], which is truthy.
+  if (!Children.toArray(children).some((child) => child !== "")) return null;
   const styles = kind === "error" ? "border-danger/30 bg-danger/5 text-danger" : "border-ok/30 bg-ok/5 text-ok";
   return (
     <p role={kind === "error" ? "alert" : "status"} className={`rounded-md border px-3 py-2 text-sm ${styles}`}>

@@ -19,7 +19,7 @@ export default function LoginForm() {
   const { login } = useAuth();
   const { submitting, error, fieldErrors, run } = useForm();
 
-  const [email, setEmail] = useState(params.get("email") ?? "");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [needsVerify, setNeedsVerify] = useState(false);
   const notice = NOTICES[params.get("notice") ?? ""];
