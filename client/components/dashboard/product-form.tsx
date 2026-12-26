@@ -25,25 +25,27 @@ function Box({ title, children }: { title: string; children: React.ReactNode }) 
 
 const Optional = () => <span className="font-normal text-muted">(optional)</span>;
 
+const initialForm = (product?: Product) => ({
+  name: product?.name ?? "",
+  description: product?.description ?? "",
+  price: product ? String(product.price) : "",
+  compareAtPrice: product?.compareAtPrice != null ? String(product.compareAtPrice) : "",
+  sku: product?.sku ?? "",
+  brand: product?.brand ?? "",
+  category: product?.category?._id ?? "",
+  subCategory: product?.subCategory?._id ?? "",
+  sizes: product?.sizes.join(", ") ?? "",
+  colors: product?.colors.join(", ") ?? "",
+  isActive: product?.isActive ?? true,
+});
+
 // Creates a product, or edits `product` when given.
 export default function ProductForm({ product }: { product?: Product }) {
   const router = useRouter();
   const isNew = !product;
   const { submitting, error, fieldErrors, run } = useForm();
 
-  const [form, setForm] = useState({
-    name: product?.name ?? "",
-    description: product?.description ?? "",
-    price: product ? String(product.price) : "",
-    compareAtPrice: product?.compareAtPrice != null ? String(product.compareAtPrice) : "",
-    sku: product?.sku ?? "",
-    brand: product?.brand ?? "",
-    category: product?.category?._id ?? "",
-    subCategory: product?.subCategory?._id ?? "",
-    sizes: product?.sizes.join(", ") ?? "",
-    colors: product?.colors.join(", ") ?? "",
-    isActive: product?.isActive ?? true,
-  });
+  const [form, setForm] = useState(() => initialForm(product));
   const set = (key: keyof typeof form) => (value: string | boolean) => setForm((f) => ({ ...f, [key]: value }));
   const input = (key: keyof typeof form) => ({
     value: form[key] as string,
@@ -85,6 +87,15 @@ export default function ProductForm({ product }: { product?: Product }) {
       if (removed.length) body.append("removeImages", removed.join(","));
 
       await api(isNew ? "/products" : `/products/${product._id}`, { method: isNew ? "POST" : "PATCH", body });
+
+      // Next.js keeps visited pages mounted (hidden) with their state, so empty the
+      // "new product" form now; the next visit starts blank. A draft that was never
+      // saved is kept on purpose. (The edit page reloads the product on each visit.)
+      if (isNew) {
+        setForm(initialForm());
+        setFiles([]);
+        setImageError("");
+      }
       router.push("/dashboard/products");
     });
   };

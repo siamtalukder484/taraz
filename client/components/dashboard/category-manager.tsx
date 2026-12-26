@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { useApiQuery } from "@/lib/use-api";
+import { useOnHide } from "@/lib/use-on-hide";
 import { formatDate } from "@/lib/format";
 import type { Category, Pagination } from "@/lib/types";
 import {
@@ -48,6 +49,7 @@ export default function CategoryManager({ level }: { level: Level }) {
   const [deleteError, setDeleteError] = useState("");
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  useOnHide(() => setNotice(""));
 
   // Changing a filter goes back to page 1.
   const filter = <T,>(set: (value: T) => void) => (value: T) => {

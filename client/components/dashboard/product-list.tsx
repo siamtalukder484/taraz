@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { api, ApiError } from "@/lib/api";
 import { useApiQuery } from "@/lib/use-api";
+import { useOnHide } from "@/lib/use-on-hide";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { Category, Pagination, Product } from "@/lib/types";
 import {
@@ -46,6 +47,7 @@ export default function ProductList() {
   const [deleteError, setDeleteError] = useState("");
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  useOnHide(() => setNotice(""));
 
   const filter = <T,>(set: (value: T) => void) => (value: T) => {
     set(value);
