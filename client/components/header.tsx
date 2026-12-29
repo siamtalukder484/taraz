@@ -3,6 +3,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { getAisles } from "@/lib/store-api";
 import AccountNav from "./account-nav";
+import CartLink from "./cart-link";
 
 async function CategoryLinks() {
   // The header is on every page, so a failed request only hides these links.
@@ -35,7 +36,10 @@ export default function Header() {
             Search
           </button>
         </Form>
-        <AccountNav />
+        <div className="flex items-center gap-5">
+          <AccountNav />
+          <CartLink />
+        </div>
       </div>
       <nav aria-label="Categories" className="mx-auto flex max-w-6xl gap-6 overflow-x-auto px-4 text-sm">
         <Link href="/products" className="py-2.5 font-medium whitespace-nowrap hover:text-brand hover:underline">

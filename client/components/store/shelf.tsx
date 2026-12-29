@@ -15,7 +15,7 @@ function ShelfItem({ product }: { product: Product }) {
               alt=""
               fill
               sizes="(min-width: 1024px) 290px, (min-width: 768px) 33vw, 50vw"
-              className="object-contain p-3 sm:p-5"
+              className={`object-contain p-3 sm:p-5 ${product.inStock ? "" : "opacity-45"}`}
             />
           )}
         </div>
@@ -24,7 +24,9 @@ function ShelfItem({ product }: { product: Product }) {
         </div>
         <div className="px-3 pt-3 sm:px-4">
           <h3 className="line-clamp-2 leading-snug font-medium group-hover:text-brand group-hover:underline">{product.name}</h3>
-          <p className="mt-0.5 text-sm text-muted">{product.brand || product.subCategory?.name || product.category.name}</p>
+          <p className="mt-0.5 text-sm text-muted">
+            {product.inStock ? product.brand || product.subCategory?.name || product.category.name : "Out of stock"}
+          </p>
         </div>
       </Link>
     </li>

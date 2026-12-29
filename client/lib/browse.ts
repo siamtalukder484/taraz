@@ -10,6 +10,7 @@ export type BrowseParams = {
   color: string[];
   minPrice: string;
   maxPrice: string;
+  inStock: boolean;
   sort: string;
   page: number;
 };
@@ -48,6 +49,7 @@ export const parseBrowseParams = (raw: RawSearchParams): BrowseParams => {
     color: list(raw.color),
     minPrice,
     maxPrice,
+    inStock: first(raw.inStock) === "true",
     sort: SORT_OPTIONS.some((o) => o.value === sort) ? sort : DEFAULT_SORT,
     page: Number.isInteger(page) && page >= 1 && page <= 10_000 ? page : 1,
   };
@@ -58,13 +60,14 @@ export const toQuery = (params: BrowseParams) => {
   const query = new URLSearchParams();
   for (const key of ["search", "minPrice", "maxPrice"] as const) if (params[key]) query.set(key, params[key]);
   for (const key of ["brand", "size", "color"] as const) params[key].forEach((v) => query.append(key, v));
+  if (params.inStock) query.set("inStock", "true");
   if (params.sort !== DEFAULT_SORT) query.set("sort", params.sort);
   if (params.page > 1) query.set("page", String(params.page));
   return query;
 };
 
 export const countFilters = (p: BrowseParams) =>
-  p.brand.length + p.size.length + p.color.length + (p.minPrice || p.maxPrice ? 1 : 0);
+  p.brand.length + p.size.length + p.color.length + (p.minPrice || p.maxPrice ? 1 : 0) + (p.inStock ? 1 : 0);
 
 export const clearFilters = (p: BrowseParams): BrowseParams => ({
   ...p,
@@ -73,5 +76,6 @@ export const clearFilters = (p: BrowseParams): BrowseParams => ({
   color: [],
   minPrice: "",
   maxPrice: "",
+  inStock: false,
   page: 1,
 });

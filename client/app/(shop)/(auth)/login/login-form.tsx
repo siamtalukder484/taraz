@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { safeNextPath } from "@/lib/next-path";
 import { useForm } from "@/lib/use-form";
 import { ApiError } from "@/lib/api";
 import { Alert, AuthCard, Button, Field, TextLink } from "@/components/ui";
@@ -22,6 +23,7 @@ export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [needsVerify, setNeedsVerify] = useState(false);
+  const next = safeNextPath(params.get("next"));
   const notice = NOTICES[params.get("notice") ?? ""];
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -30,7 +32,8 @@ export default function LoginForm() {
     run(async () => {
       try {
         await login(email, password);
-        router.replace("/account");
+        setPassword(""); // this page stays mounted, hidden, after leaving it
+        router.replace(next);
       } catch (err) {
         if (err instanceof ApiError && err.status === 403) setNeedsVerify(true);
         throw err;
@@ -48,7 +51,7 @@ export default function LoginForm() {
         </>
       }
     >
-      <RedirectIfLoggedIn />
+      <RedirectIfLoggedIn to={next} />
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {!error && <Alert kind="success">{notice}</Alert>}
         {error &&

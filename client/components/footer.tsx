@@ -9,6 +9,9 @@ export default function Footer() {
           <Link href="/products" className="hover:underline">
             All products
           </Link>
+          <Link href="/account/orders" className="hover:underline">
+            My orders
+          </Link>
           <Link href="/account" className="hover:underline">
             My account
           </Link>

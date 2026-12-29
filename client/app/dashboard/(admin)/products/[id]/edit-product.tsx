@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useApiQuery } from "@/lib/use-api";
 import type { Product } from "@/lib/types";
 import ProductForm from "@/components/dashboard/product-form";
+import ProductStock from "@/components/dashboard/product-stock";
 import { PageHeader, StatusBadge } from "@/components/dashboard/controls";
 
 export default function EditProduct() {
@@ -25,6 +26,7 @@ export default function EditProduct() {
             <PageHeader title={product.name} action={<StatusBadge active={product.isActive} />} />
             <p className="mt-1 text-xs text-muted">/{product.slug}</p>
           </div>
+          <ProductStock productId={product._id} />
           {/* key: a fresh form if the product changes */}
           <ProductForm key={product._id + product.updatedAt} product={product} />
         </>

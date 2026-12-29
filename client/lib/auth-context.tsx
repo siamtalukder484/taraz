@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api, refreshAccessToken, setAccessToken } from "./api";
+import { api, refreshAccessToken, setAccessToken, setSessionEndHandler } from "./api";
 
 export type User = {
   _id: string;
@@ -25,6 +25,11 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setSessionEndHandler(() => setUser(null));
+    return () => setSessionEndHandler(() => {});
+  }, []);
 
   // On page load: the access token was lost with the old page, so use the
   // refresh cookie to get a new one, then load the user.

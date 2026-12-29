@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { parseDescription } from "@/lib/description";
 import { getProduct, getProducts } from "@/lib/store-api";
 import type { Product } from "@/lib/types";
+import AddToCart from "@/components/store/add-to-cart";
 import Gallery from "@/components/store/gallery";
 import PriceTicket from "@/components/store/price-ticket";
 import Shelf from "@/components/store/shelf";
@@ -21,22 +22,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     openGraph: { title: product.name, description, images: product.images.slice(0, 1).map((i) => i.url) },
   };
-}
-
-function Available({ label, values }: { label: string; values: string[] }) {
-  if (!values.length) return null;
-  return (
-    <div>
-      <h2 className="text-sm text-muted">{label}</h2>
-      <ul className="mt-2 flex flex-wrap gap-2">
-        {values.map((value) => (
-          <li key={value} className="rounded-xs border border-line bg-surface px-3 py-1.5 text-sm font-medium">
-            {value}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
 }
 
 async function Related({ product }: { product: Product }) {
@@ -81,8 +66,7 @@ async function ProductDetails({ params }: Pick<Props, "params">) {
             <h1 className="font-display text-4xl leading-none font-bold text-balance font-stretch-110% lg:text-5xl">{product.name}</h1>
             {product.brand && <p className="mt-3 text-muted">By {product.brand}</p>}
           </div>
-          <Available label="Colors" values={product.colors} />
-          <Available label="Sizes" values={product.sizes} />
+          <AddToCart key={product._id} product={{ _id: product._id, sizes: product.sizes, colors: product.colors, variants: product.variants }} />
           {paragraphs.length > 0 && (
             <div className="max-w-prose space-y-3 leading-relaxed">
               {paragraphs.map((text, i) => (

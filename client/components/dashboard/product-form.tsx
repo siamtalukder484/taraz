@@ -86,7 +86,7 @@ export default function ProductForm({ product }: { product?: Product }) {
       files.forEach((file) => body.append("images", file));
       if (removed.length) body.append("removeImages", removed.join(","));
 
-      await api(isNew ? "/products" : `/products/${product._id}`, { method: isNew ? "POST" : "PATCH", body });
+      const { data } = await api<{ product: Product }>(isNew ? "/products" : `/products/${product._id}`, { method: isNew ? "POST" : "PATCH", body });
 
       // Next.js keeps visited pages mounted (hidden) with their state, so empty the
       // "new product" form now; the next visit starts blank. A draft that was never
@@ -96,7 +96,8 @@ export default function ProductForm({ product }: { product?: Product }) {
         setFiles([]);
         setImageError("");
       }
-      router.push("/dashboard/products");
+      // A new product has no stock yet; its edit page is where that is entered.
+      router.push(isNew ? `/dashboard/products/${data.product._id}` : "/dashboard/products");
     });
   };
 
@@ -159,7 +160,7 @@ export default function ProductForm({ product }: { product?: Product }) {
         <Box title="Variants">
           <Field label="Sizes" placeholder="S, M, L, XL" hint={<Optional />} {...input("sizes")} />
           <Field label="Colors" placeholder="White, Navy, Black" hint={<Optional />} {...input("colors")} />
-          <p className="text-xs text-muted">Separate values with commas.</p>
+          <p className="text-xs text-muted">Separate values with commas. Stock is counted for each size and color, and renaming one starts its stock at 0.</p>
         </Box>
       </div>
 

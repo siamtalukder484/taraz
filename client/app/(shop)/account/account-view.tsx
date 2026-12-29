@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 
@@ -28,6 +29,18 @@ export default function AccountView() {
     <section className="mx-auto w-full max-w-2xl px-4 py-12">
       <h1 className="text-2xl font-semibold tracking-tight">Hello, {user.name.split(" ")[0]}</h1>
       <p className="mt-1 text-sm text-muted">Your account details.</p>
+
+      <nav aria-label="Account pages" className="mt-8 grid gap-3 sm:grid-cols-2">
+        {[
+          { href: "/account/orders", title: "My orders", text: "Follow or cancel an order" },
+          { href: "/account/addresses", title: "My addresses", text: "Where we deliver" },
+        ].map((page) => (
+          <Link key={page.href} href={page.href} className="rounded-md border border-line bg-surface p-4 hover:border-brand">
+            <span className="font-medium">{page.title}</span>
+            <span className="block text-sm text-muted">{page.text}</span>
+          </Link>
+        ))}
+      </nav>
 
       <dl className="mt-8 divide-y divide-line rounded-lg border border-line bg-surface">
         {rows.map(([label, value]) => (

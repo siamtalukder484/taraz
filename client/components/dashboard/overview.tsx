@@ -32,16 +32,33 @@ export default function Overview() {
   // limit=1: only the totals in `pagination` are needed.
   const products = useApiQuery<Total>("/products?status=all&limit=1");
   const active = useApiQuery<Total>("/products?status=active&limit=1");
+  const low = useApiQuery<Total>("/inventory?status=low&limit=1");
+  const out = useApiQuery<Total>("/inventory?status=out&limit=1");
   const categories = useApiQuery<Total>("/categories?level=top&status=all&limit=1");
   const subs = useApiQuery<Total>("/categories?level=sub&status=all&limit=1");
   const users = useApiQuery<{ counts: Counts }>(isAdmin(user) ? "/users/stats" : null);
   const counts = users.data?.counts;
+  const orders = (status: string) => (isAdmin(user) ? `/orders?status=${status}&limit=1` : null);
+  const newOrders = useApiQuery<Total>(orders("confirmed"));
+  const shipped = useApiQuery<Total>(orders("shipped"));
+  const delivered = useApiQuery<Total>(orders("delivered"));
+  const allOrders = useApiQuery<Total>(orders("all"));
 
   return (
     <>
+      {isAdmin(user) && (
+        <Section title="Orders">
+          <Card label="New, to prepare" value={newOrders.data?.pagination.total} href="/dashboard/orders" />
+          <Card label="Shipped" value={shipped.data?.pagination.total} href="/dashboard/orders" />
+          <Card label="Delivered" value={delivered.data?.pagination.total} href="/dashboard/orders" />
+          <Card label="All orders" value={allOrders.data?.pagination.total} href="/dashboard/orders" />
+        </Section>
+      )}
       <Section title="Catalog">
         <Card label="Products" value={products.data?.pagination.total} href="/dashboard/products" />
         <Card label="Active products" value={active.data?.pagination.total} href="/dashboard/products" />
+        <Card label="Running low" value={low.data?.pagination.total} href="/dashboard/stock" />
+        <Card label="Out of stock" value={out.data?.pagination.total} href="/dashboard/stock" />
         <Card label="Categories" value={categories.data?.pagination.total} href="/dashboard/categories" />
         <Card label="Sub-categories" value={subs.data?.pagination.total} href="/dashboard/subcategories" />
       </Section>

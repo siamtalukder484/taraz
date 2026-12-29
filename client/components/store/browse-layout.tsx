@@ -157,6 +157,15 @@ export default function BrowseLayout({
             </button>
           </fieldset>
         </form>
+        <label className="flex cursor-pointer items-center gap-2.5 text-sm hover:text-brand">
+          <input
+            type="checkbox"
+            checked={current.inStock}
+            onChange={(e) => apply({ ...current, page: 1, inStock: e.target.checked })}
+            className="h-4 w-4 accent-brand"
+          />
+          In stock only
+        </label>
         <Choices title="Brand" options={options.brands} selected={current.brand} onToggle={toggle("brand")} />
         <Choices title="Color" options={options.colors} selected={current.color} onToggle={toggle("color")} />
         <Choices title="Size" options={options.sizes} selected={current.size} onToggle={toggle("size")} />

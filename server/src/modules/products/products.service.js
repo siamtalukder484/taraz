@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 const Product = require("./products.model");
 const Category = require("../categories/categories.model");
+const inventoryService = require("../inventory/inventory.service");
+const { MAX_QUANTITY } = require("../cart/cart.validation");
 const ApiError = require("../../utils/ApiError");
 const { MAX_IMAGES } = require("./products.validation");
 const { uploadImages, deleteImages } = require("../../services/cloudinary.service");
@@ -27,6 +29,21 @@ const notFound = () => new ApiError(404, "Product not found");
 // Case-insensitive exact match for each value, e.g. size "m" finds "M".
 const anyOf = (values) => ({ $in: values.map((value) => new RegExp(`^${escapeRegex(value)}$`, "i")) });
 
+// Adds what shoppers may know about stock: whether it can be bought, and per variant
+// how many one order can have (never the exact stock above that).
+const withStock = async (products) => {
+  const variants = await inventoryService.getVariants(products);
+  return products.map((product) => {
+    const own = variants.get(String(product._id));
+    return {
+      ...product.toJSON(),
+      inStock: inventoryService.totalOf(own) > 0,
+      variants: own.map(({ size, color, stock }) => ({ size, color, available: Math.min(stock, MAX_QUANTITY) })),
+    };
+  });
+};
+const presentOne = async (product) => (await withStock([await product.populate(POPULATE)]))[0];
+
 // category must be top-level; subCategory (optional) must belong to it.
 const checkCategories = async (categoryId, subCategoryId) => {
   const category = await Category.findById(categoryId);
@@ -42,7 +59,7 @@ const checkCategories = async (categoryId, subCategoryId) => {
 };
 
 const list = async (query, { staff }) => {
-  const { search, category, subCategory, brand, size, color, minPrice, maxPrice, status, sort, page, limit } = query;
+  const { search, category, subCategory, brand, size, color, minPrice, maxPrice, inStock, status, sort, page, limit } = query;
   const filter = {};
 
   if (search) {
@@ -57,6 +74,8 @@ const list = async (query, { staff }) => {
   if (minPrice !== undefined || maxPrice !== undefined) {
     filter.price = { ...(minPrice !== undefined && { $gte: minPrice }), ...(maxPrice !== undefined && { $lte: maxPrice }) };
   }
+
+  if (inStock) filter._id = { $in: await inventoryService.inStockProductIds() };
 
   // Guests only see active products in active categories.
   const shownStatus = staff ? status : "active";
@@ -80,7 +99,7 @@ const list = async (query, { staff }) => {
     Product.countDocuments(filter),
   ]);
 
-  return { products, pagination: pageInfo({ page, limit }, total) };
+  return { products: await withStock(products), pagination: pageInfo({ page, limit }, total) };
 };
 
 // Values staff can pick from in the list filters.
@@ -108,7 +127,7 @@ const getOne = async (idOrSlug, { staff }) => {
   const product = await Product.findOne(filter).populate(POPULATE);
   if (!product) throw notFound();
   if (!staff && (product.category?.isActive === false || product.subCategory?.isActive === false)) throw notFound();
-  return product;
+  return presentOne(product);
 };
 
 const create = async (data, files = []) => {
@@ -119,7 +138,8 @@ const create = async (data, files = []) => {
   const images = await uploadImages(files, "products");
   try {
     const product = await Product.create({ ...data, slug: await uniqueSlug(Product, data.name), images });
-    return product.populate(POPULATE);
+    await inventoryService.syncVariants(product);
+    return presentOne(product);
   } catch (error) {
     await deleteImages(images.map((image) => image.publicId));
     throw error;
@@ -175,12 +195,14 @@ const update = async (id, data, files = []) => {
   }
 
   await deleteImages(removing.map((image) => image.publicId));
-  return product.populate(POPULATE);
+  if (changes.sizes || changes.colors) await inventoryService.syncVariants(product);
+  return presentOne(product);
 };
 
 const remove = async (id) => {
   const product = await Product.findByIdAndDelete(id);
   if (!product) throw notFound();
+  await inventoryService.removeProduct(product._id);
   await deleteImages(product.images.map((image) => image.publicId));
 };
 

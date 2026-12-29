@@ -7,10 +7,16 @@ import { isAdmin, isStaff } from "@/lib/roles";
 
 const SECTIONS = [
   {
+    title: "Sales",
+    adminOnly: true,
+    links: [{ href: "/dashboard/orders", label: "Orders" }],
+  },
+  {
     title: "Catalog",
     adminOnly: false,
     links: [
       { href: "/dashboard/products", label: "Products" },
+      { href: "/dashboard/stock", label: "Stock" },
       { href: "/dashboard/categories", label: "Categories" },
       { href: "/dashboard/subcategories", label: "Sub-categories" },
     ],

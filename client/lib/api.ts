@@ -44,6 +44,12 @@ const send = async <T>(path: string, options: RequestInit = {}): Promise<ApiBody
   return body;
 };
 
+// Told when the server says the session is over, so the app can show it as logged out.
+let onSessionEnd = () => {};
+export const setSessionEndHandler = (handler: () => void) => {
+  onSessionEnd = handler;
+};
+
 // The server makes every refresh token single-use, so parallel refreshes (two
 // requests getting 401 at once, or React running an effect twice) share one call.
 let refreshing: Promise<string | null> | null = null;
@@ -51,7 +57,10 @@ let refreshing: Promise<string | null> | null = null;
 export const refreshAccessToken = () => {
   refreshing ??= send<{ accessToken: string }>("/auth/refresh-token", { method: "POST" })
     .then((body) => body.data.accessToken)
-    .catch(() => null)
+    .catch((error) => {
+      if (error instanceof ApiError && error.status === 401) onSessionEnd();
+      return null;
+    })
     .then((token) => {
       setAccessToken(token);
       return token;

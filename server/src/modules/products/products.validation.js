@@ -44,7 +44,7 @@ module.exports = {
     .object({ ...optional, removeImages: v.stringList(z.string().trim().min(1).max(200)).optional() })
     .refine(comparePriceRule, compareMessage),
 
-  // GET /products?search=&category=&subCategory=&brand=a,b&size=M&color=Red&minPrice=&maxPrice=&status=&sort=&page=&limit=
+  // GET /products?search=&category=&subCategory=&brand=a,b&size=M&color=Red&minPrice=&maxPrice=&inStock=true&status=&sort=&page=&limit=
   list: z
     .object({
       search: v.search,
@@ -55,6 +55,7 @@ module.exports = {
       color: v.stringList().optional(),
       minPrice: optionalPrice("Minimum price"),
       maxPrice: optionalPrice("Maximum price"),
+      inStock: v.boolean.optional(),
       status: v.status,
       sort: z.enum(["newest", "oldest", "price_asc", "price_desc", "popular", "name_asc", "name_desc"]).default("newest"),
       page: v.page,
