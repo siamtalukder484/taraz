@@ -1,3 +1,4 @@
+import Footer from "@/components/footer";
 import Header from "@/components/header";
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
@@ -5,6 +6,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
     <>
       <Header />
       <main className="flex flex-1 flex-col">{children}</main>
+      <Footer />
     </>
   );
 }
